@@ -6,6 +6,7 @@ Product buildProduct({
   int id = 1,
   String title = 'Producto',
   int price = 1000,
+  String thumbnail = '',
 }) => Product(
   id: id,
   title: title,
@@ -15,7 +16,7 @@ Product buildProduct({
   discountPercentage: 10,
   rating: 4.5,
   stock: 5,
-  thumbnail: 'https://example.com/$id.png',
+  thumbnail: thumbnail,
   images: const [],
   brand: 'Marca',
 );
