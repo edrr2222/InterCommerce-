@@ -1,4 +1,4 @@
-package com.intercommerce.intercommerce
+package com.intercommerce.app
 
 import io.flutter.embedding.android.FlutterActivity
 
