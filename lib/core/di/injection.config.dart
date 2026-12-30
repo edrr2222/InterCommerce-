@@ -33,6 +33,8 @@ import 'package:intercommerce/features/cart/domain/usecases/update_cart_quantity
     as _i632;
 import 'package:intercommerce/features/cart/domain/usecases/watch_cart.dart'
     as _i199;
+import 'package:intercommerce/features/cart/presentation/cubit/cart_cubit.dart'
+    as _i781;
 import 'package:intercommerce/features/catalog/data/datasources/catalog_local_data_source.dart'
     as _i257;
 import 'package:intercommerce/features/catalog/data/datasources/catalog_remote_data_source.dart'
@@ -132,6 +134,15 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i435.CatalogRepositoryImpl(
         gh<_i1065.CatalogRemoteDataSource>(),
         gh<_i257.CatalogLocalDataSource>(),
+      ),
+    );
+    gh.factory<_i781.CartCubit>(
+      () => _i781.CartCubit(
+        gh<_i199.WatchCart>(),
+        gh<_i77.AddToCart>(),
+        gh<_i632.UpdateCartQuantity>(),
+        gh<_i437.RemoveFromCart>(),
+        gh<_i875.ClearCart>(),
       ),
     );
     gh.factory<_i729.FetchCatalogPage>(
