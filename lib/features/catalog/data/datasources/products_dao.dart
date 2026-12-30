@@ -16,6 +16,10 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
     return query.watch();
   }
 
+  Stream<ProductRow?> watchById(int id) => (select(
+    productsTable,
+  )..where((t) => t.id.equals(id))).watchSingleOrNull();
+
   Future<void> upsertAll(List<ProductsTableCompanion> rows) =>
       batch((b) => b.insertAllOnConflictUpdate(productsTable, rows));
 

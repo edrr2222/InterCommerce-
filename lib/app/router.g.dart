@@ -13,6 +13,10 @@ RouteBase get $catalogRoute => GoRouteData.$route(
   factory: $CatalogRoute._fromState,
   routes: [
     GoRouteData.$route(path: 'search', factory: $SearchRoute._fromState),
+    GoRouteData.$route(
+      path: 'product/:id',
+      factory: $ProductDetailRoute._fromState,
+    ),
   ],
 );
 
@@ -41,6 +45,31 @@ mixin $SearchRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/search');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $ProductDetailRoute on GoRouteData {
+  static ProductDetailRoute _fromState(GoRouterState state) =>
+      ProductDetailRoute(id: int.parse(state.pathParameters['id']!));
+
+  ProductDetailRoute get _self => this as ProductDetailRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/product/${Uri.encodeComponent(_self.id.toString())}',
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

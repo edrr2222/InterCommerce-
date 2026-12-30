@@ -5,6 +5,7 @@ import 'package:intercommerce/core/utils/result.dart';
 import 'package:intercommerce/features/catalog/domain/entities/pagination.dart';
 import 'package:intercommerce/features/catalog/domain/entities/product.dart';
 import 'package:intercommerce/features/catalog/domain/repositories/catalog_repository.dart';
+import 'package:intercommerce/features/product_detail/domain/repositories/product_detail_repository.dart';
 
 class FakeCatalogRepository implements CatalogRepository {
   FakeCatalogRepository({this.products = const [], this.failure});
@@ -29,6 +30,20 @@ class FakeCatalogRepository implements CatalogRepository {
   );
 }
 
+class FakeProductDetailRepository implements ProductDetailRepository {
+  FakeProductDetailRepository({this.product, this.failure});
+
+  final Product? product;
+  final Failure? failure;
+
+  @override
+  Stream<Product?> watchProduct(int id) => Stream.value(product);
+
+  @override
+  Future<Result<Product>> refreshProduct(int id) async =>
+      failure != null ? Err(failure!) : Ok(product!);
+}
+
 class FakeNetworkInfo implements NetworkInfo {
   FakeNetworkInfo({this.connected = true});
 
@@ -44,6 +59,7 @@ class FakeNetworkInfo implements NetworkInfo {
 /// Usa el grafo real de dependencias, reemplazando red y datos por fakes.
 Future<void> setUpTestDependencies({
   CatalogRepository? catalog,
+  ProductDetailRepository? productDetail,
   NetworkInfo? network,
 }) async {
   await getIt.reset();
@@ -51,5 +67,8 @@ Future<void> setUpTestDependencies({
   getIt
     ..allowReassignment = true
     ..registerSingleton<CatalogRepository>(catalog ?? FakeCatalogRepository())
+    ..registerSingleton<ProductDetailRepository>(
+      productDetail ?? FakeProductDetailRepository(),
+    )
     ..registerSingleton<NetworkInfo>(network ?? FakeNetworkInfo());
 }

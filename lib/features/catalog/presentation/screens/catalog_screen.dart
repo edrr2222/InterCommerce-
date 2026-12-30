@@ -97,7 +97,11 @@ class _CatalogGrid extends StatelessWidget {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            ProductSliverGrid(products: state.products),
+            ProductSliverGrid(
+              products: state.products,
+              onTap: (product) =>
+                  unawaited(ProductDetailRoute(id: product.id).push(context)),
+            ),
             SliverToBoxAdapter(
               child: CatalogFooter(state: state, onRetry: cubit.retry),
             ),
