@@ -30,6 +30,8 @@ import 'package:intercommerce/features/catalog/domain/usecases/search_products.d
     as _i278;
 import 'package:intercommerce/features/catalog/domain/usecases/watch_catalog.dart'
     as _i190;
+import 'package:intercommerce/features/catalog/presentation/cubit/catalog_cubit.dart'
+    as _i29;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -68,6 +70,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i190.WatchCatalog>(
       () => _i190.WatchCatalog(gh<_i465.CatalogRepository>()),
+    );
+    gh.factory<_i29.CatalogCubit>(
+      () => _i29.CatalogCubit(
+        gh<_i190.WatchCatalog>(),
+        gh<_i729.FetchCatalogPage>(),
+      ),
     );
     return this;
   }
