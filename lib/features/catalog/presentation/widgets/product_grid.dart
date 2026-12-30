@@ -16,10 +16,23 @@ class ProductSliverGrid extends StatelessWidget {
   final List<Product> products;
   final ValueChanged<Product>? onTap;
 
+  static const _padding = 12.0;
+
   @override
   Widget build(BuildContext context) {
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.crossAxisExtent <= _padding * 2) {
+          return const SliverToBoxAdapter();
+        }
+        return _buildGrid();
+      },
+    );
+  }
+
+  Widget _buildGrid() {
     return SliverPadding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(_padding),
       sliver: SliverGrid.builder(
         gridDelegate: _gridDelegate,
         itemCount: products.length,
