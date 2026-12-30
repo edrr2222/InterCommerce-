@@ -35,6 +35,18 @@ import 'package:intercommerce/features/catalog/presentation/cubit/catalog_cubit.
     as _i29;
 import 'package:intercommerce/features/catalog/presentation/cubit/search_cubit.dart'
     as _i365;
+import 'package:intercommerce/features/product_detail/data/datasources/product_detail_local_data_source.dart'
+    as _i947;
+import 'package:intercommerce/features/product_detail/data/datasources/product_detail_remote_data_source.dart'
+    as _i538;
+import 'package:intercommerce/features/product_detail/data/repositories/product_detail_repository_impl.dart'
+    as _i1033;
+import 'package:intercommerce/features/product_detail/domain/repositories/product_detail_repository.dart'
+    as _i697;
+import 'package:intercommerce/features/product_detail/domain/usecases/refresh_product.dart'
+    as _i110;
+import 'package:intercommerce/features/product_detail/domain/usecases/watch_product.dart'
+    as _i69;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -53,11 +65,23 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i620.NetworkInfo>(
       () => coreModule.networkInfo(gh<_i895.Connectivity>()),
     );
+    gh.lazySingleton<_i538.ProductDetailRemoteDataSource>(
+      () => _i538.ProductDetailRemoteDataSourceImpl(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i1065.CatalogRemoteDataSource>(
       () => _i1065.CatalogRemoteDataSourceImpl(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i947.ProductDetailLocalDataSource>(
+      () => _i947.ProductDetailLocalDataSourceImpl(gh<_i558.AppDatabase>()),
+    );
     gh.lazySingleton<_i257.CatalogLocalDataSource>(
       () => _i257.CatalogLocalDataSourceImpl(gh<_i558.AppDatabase>()),
+    );
+    gh.lazySingleton<_i697.ProductDetailRepository>(
+      () => _i1033.ProductDetailRepositoryImpl(
+        gh<_i538.ProductDetailRemoteDataSource>(),
+        gh<_i947.ProductDetailLocalDataSource>(),
+      ),
     );
     gh.factory<_i285.ConnectivityCubit>(
       () => _i285.ConnectivityCubit(gh<_i620.NetworkInfo>()),
@@ -85,6 +109,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i190.WatchCatalog>(),
         gh<_i729.FetchCatalogPage>(),
       ),
+    );
+    gh.factory<_i110.RefreshProduct>(
+      () => _i110.RefreshProduct(gh<_i697.ProductDetailRepository>()),
+    );
+    gh.factory<_i69.WatchProduct>(
+      () => _i69.WatchProduct(gh<_i697.ProductDetailRepository>()),
     );
     return this;
   }
