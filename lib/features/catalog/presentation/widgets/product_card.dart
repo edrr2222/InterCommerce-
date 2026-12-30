@@ -4,6 +4,8 @@ import 'package:intercommerce/core/utils/money.dart';
 import 'package:intercommerce/features/catalog/domain/entities/product.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+Object productHeroTag(int id) => 'product-image-$id';
+
 class ProductCard extends StatelessWidget {
   const ProductCard({required this.product, this.onTap, super.key});
 
@@ -27,7 +29,10 @@ class ProductCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Skeleton.replace(
-                    child: AppNetworkImage(url: product.thumbnail),
+                    child: Hero(
+                      tag: productHeroTag(product.id),
+                      child: AppNetworkImage(url: product.thumbnail),
+                    ),
                   ),
                   if (product.hasDiscount)
                     Positioned(

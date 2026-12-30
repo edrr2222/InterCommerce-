@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intercommerce/app/router.dart';
 import 'package:intercommerce/core/di/injection.dart';
 import 'package:intercommerce/core/presentation/widgets/error_view.dart';
 import 'package:intercommerce/core/presentation/widgets/offline_banner.dart';
@@ -58,7 +61,14 @@ class _SearchView extends StatelessWidget {
                   text: 'Sin resultados para "${state.query}"',
                 ),
                 SearchStatus.success => CustomScrollView(
-                  slivers: [ProductSliverGrid(products: state.results)],
+                  slivers: [
+                    ProductSliverGrid(
+                      products: state.results,
+                      onTap: (product) => unawaited(
+                        ProductDetailRoute(id: product.id).push(context),
+                      ),
+                    ),
+                  ],
                 ),
               },
             ),
