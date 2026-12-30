@@ -1,3 +1,4 @@
+import 'package:intercommerce/features/cart/domain/entities/cart_item.dart';
 import 'package:intercommerce/features/catalog/data/dtos/product_dto.dart';
 import 'package:intercommerce/features/catalog/data/dtos/products_response_dto.dart';
 import 'package:intercommerce/features/catalog/domain/entities/product.dart';
@@ -35,4 +36,20 @@ ProductsResponseDto buildResponse(
   total: total,
   skip: 0,
   limit: products.length,
+);
+
+CartItem buildCartItem({
+  int productId = 1,
+  int price = 1000,
+  double discount = 0,
+  int quantity = 1,
+  int stock = 10,
+}) => CartItem(
+  productId: productId,
+  title: 'Producto $productId',
+  thumbnail: '',
+  unitPriceCents: price,
+  discountPercentage: discount,
+  quantity: quantity,
+  stock: stock,
 );
