@@ -7,6 +7,7 @@ import 'package:intercommerce/core/di/injection.dart';
 import 'package:intercommerce/core/network/connectivity_cubit.dart';
 import 'package:intercommerce/core/presentation/widgets/error_view.dart';
 import 'package:intercommerce/core/presentation/widgets/offline_banner.dart';
+import 'package:intercommerce/features/cart/presentation/widgets/cart_badge_button.dart';
 import 'package:intercommerce/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:intercommerce/features/catalog/presentation/cubit/catalog_state.dart';
 import 'package:intercommerce/features/catalog/presentation/widgets/catalog_footer.dart';
@@ -42,6 +43,7 @@ class _CatalogView extends StatelessWidget {
             icon: const Icon(Icons.search),
             onPressed: () => const SearchRoute().go(context),
           ),
+          const CartBadgeButton(),
         ],
       ),
       body: BlocListener<ConnectivityCubit, bool>(

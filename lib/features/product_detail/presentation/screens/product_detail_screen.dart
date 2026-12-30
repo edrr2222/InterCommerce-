@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intercommerce/core/di/injection.dart';
 import 'package:intercommerce/core/presentation/widgets/error_view.dart';
 import 'package:intercommerce/core/presentation/widgets/offline_banner.dart';
+import 'package:intercommerce/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:intercommerce/features/cart/presentation/widgets/cart_badge_button.dart';
 import 'package:intercommerce/features/catalog/domain/entities/product.dart';
 import 'package:intercommerce/features/catalog/presentation/widgets/product_card.dart';
 import 'package:intercommerce/features/product_detail/presentation/cubit/product_detail_cubit.dart';
@@ -60,6 +62,17 @@ class _ProductContent extends StatelessWidget {
 
   final Product product;
 
+  Future<bool> _addToCart(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failure = await context.read<CartCubit>().add(product);
+    if (failure != null) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(failure.message)));
+    }
+    return failure == null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final images = product.images.isEmpty
@@ -71,6 +84,7 @@ class _ProductContent extends StatelessWidget {
         slivers: [
           SliverAppBar(
             pinned: true,
+            actions: const [CartBadgeButton()],
             expandedHeight: 360,
             flexibleSpace: FlexibleSpaceBar(
               background: ProductGallery(
@@ -87,7 +101,7 @@ class _ProductContent extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: AddToCartButton(
-            onPressed: product.stock > 0 ? () {} : null,
+            onPressed: product.stock > 0 ? () => _addToCart(context) : null,
           ),
         ),
       ),
