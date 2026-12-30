@@ -1,11 +1,6 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intercommerce/core/di/injection.dart';
 import 'package:intercommerce/core/error/failures.dart';
-import 'package:intercommerce/core/network/connectivity_cubit.dart';
 import 'package:intercommerce/core/presentation/widgets/error_view.dart';
 import 'package:intercommerce/features/catalog/presentation/screens/catalog_screen.dart';
 
@@ -15,19 +10,8 @@ import '../../../helpers/test_dependencies.dart';
 void main() {
   tearDown(getIt.reset);
 
-  Future<void> pumpCatalog(WidgetTester tester) async {
-    await tester.pumpWidget(
-      BlocProvider(
-        create: (_) {
-          final cubit = getIt<ConnectivityCubit>();
-          unawaited(cubit.start());
-          return cubit;
-        },
-        child: const MaterialApp(home: CatalogScreen()),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  Future<void> pumpCatalog(WidgetTester tester) =>
+      pumpScreen(tester, const CatalogScreen());
 
   testWidgets('muestra los productos del catálogo', (tester) async {
     await setUpTestDependencies(
