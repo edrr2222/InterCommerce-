@@ -23,7 +23,7 @@ abstract class Product with _$Product {
   const Product._();
 
   int get finalPriceCents =>
-      (priceCents * (1 - discountPercentage / 100)).round();
+      priceCents - (priceCents * discountPercentage / 100).round();
 
   bool get hasDiscount => discountPercentage > 0;
 }

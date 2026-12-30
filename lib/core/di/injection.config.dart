@@ -17,6 +17,24 @@ import 'package:intercommerce/core/database/app_database.dart' as _i558;
 import 'package:intercommerce/core/di/core_module.dart' as _i425;
 import 'package:intercommerce/core/network/connectivity_cubit.dart' as _i285;
 import 'package:intercommerce/core/network/network_info.dart' as _i620;
+import 'package:intercommerce/features/cart/data/repositories/cart_repository_impl.dart'
+    as _i325;
+import 'package:intercommerce/features/cart/domain/cart_pricing_calculator.dart'
+    as _i196;
+import 'package:intercommerce/features/cart/domain/repositories/cart_repository.dart'
+    as _i196;
+import 'package:intercommerce/features/cart/domain/usecases/add_to_cart.dart'
+    as _i77;
+import 'package:intercommerce/features/cart/domain/usecases/clear_cart.dart'
+    as _i875;
+import 'package:intercommerce/features/cart/domain/usecases/remove_from_cart.dart'
+    as _i437;
+import 'package:intercommerce/features/cart/domain/usecases/update_cart_quantity.dart'
+    as _i632;
+import 'package:intercommerce/features/cart/domain/usecases/watch_cart.dart'
+    as _i199;
+import 'package:intercommerce/features/cart/presentation/cubit/cart_cubit.dart'
+    as _i781;
 import 'package:intercommerce/features/catalog/data/datasources/catalog_local_data_source.dart'
     as _i257;
 import 'package:intercommerce/features/catalog/data/datasources/catalog_remote_data_source.dart'
@@ -58,12 +76,18 @@ extension GetItInjectableX on _i174.GetIt {
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final coreModule = _$CoreModule();
+    gh.factory<_i196.CartPricingCalculator>(
+      () => const _i196.CartPricingCalculator(),
+    );
     gh.lazySingleton<_i361.Dio>(() => coreModule.dio);
     gh.lazySingleton<_i558.AppDatabase>(
       () => coreModule.database,
       dispose: _i425.closeDatabase,
     );
     gh.lazySingleton<_i895.Connectivity>(() => coreModule.connectivity);
+    gh.lazySingleton<_i196.CartRepository>(
+      () => _i325.CartRepositoryImpl(gh<_i558.AppDatabase>()),
+    );
     gh.lazySingleton<_i620.NetworkInfo>(
       () => coreModule.networkInfo(gh<_i895.Connectivity>()),
     );
@@ -79,6 +103,24 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i257.CatalogLocalDataSource>(
       () => _i257.CatalogLocalDataSourceImpl(gh<_i558.AppDatabase>()),
     );
+    gh.factory<_i77.AddToCart>(
+      () => _i77.AddToCart(gh<_i196.CartRepository>()),
+    );
+    gh.factory<_i875.ClearCart>(
+      () => _i875.ClearCart(gh<_i196.CartRepository>()),
+    );
+    gh.factory<_i437.RemoveFromCart>(
+      () => _i437.RemoveFromCart(gh<_i196.CartRepository>()),
+    );
+    gh.factory<_i632.UpdateCartQuantity>(
+      () => _i632.UpdateCartQuantity(gh<_i196.CartRepository>()),
+    );
+    gh.factory<_i199.WatchCart>(
+      () => _i199.WatchCart(
+        gh<_i196.CartRepository>(),
+        gh<_i196.CartPricingCalculator>(),
+      ),
+    );
     gh.lazySingleton<_i697.ProductDetailRepository>(
       () => _i1033.ProductDetailRepositoryImpl(
         gh<_i538.ProductDetailRemoteDataSource>(),
@@ -92,6 +134,15 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i435.CatalogRepositoryImpl(
         gh<_i1065.CatalogRemoteDataSource>(),
         gh<_i257.CatalogLocalDataSource>(),
+      ),
+    );
+    gh.factory<_i781.CartCubit>(
+      () => _i781.CartCubit(
+        gh<_i199.WatchCart>(),
+        gh<_i77.AddToCart>(),
+        gh<_i632.UpdateCartQuantity>(),
+        gh<_i437.RemoveFromCart>(),
+        gh<_i875.ClearCart>(),
       ),
     );
     gh.factory<_i729.FetchCatalogPage>(

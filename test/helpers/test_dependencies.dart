@@ -1,7 +1,16 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:intercommerce/core/di/injection.dart';
 import 'package:intercommerce/core/error/failures.dart';
+import 'package:intercommerce/core/network/connectivity_cubit.dart';
 import 'package:intercommerce/core/network/network_info.dart';
 import 'package:intercommerce/core/utils/result.dart';
+import 'package:intercommerce/features/cart/domain/entities/cart_item.dart';
+import 'package:intercommerce/features/cart/domain/repositories/cart_repository.dart';
+import 'package:intercommerce/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:intercommerce/features/catalog/domain/entities/pagination.dart';
 import 'package:intercommerce/features/catalog/domain/entities/product.dart';
 import 'package:intercommerce/features/catalog/domain/repositories/catalog_repository.dart';
@@ -44,6 +53,43 @@ class FakeProductDetailRepository implements ProductDetailRepository {
       failure != null ? Err(failure!) : Ok(product!);
 }
 
+class FakeCartRepository implements CartRepository {
+  FakeCartRepository([List<CartItem> items = const []])
+    : _items = {for (final i in items) i.productId: i};
+
+  final Map<int, CartItem> _items;
+  final _changes = StreamController<List<CartItem>>.broadcast();
+
+  List<CartItem> get items => _items.values.toList();
+
+  @override
+  Stream<List<CartItem>> watchItems() async* {
+    yield items;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<CartItem?> findItem(int productId) async => _items[productId];
+
+  @override
+  Future<void> saveItem(CartItem item) async {
+    _items[item.productId] = item;
+    _changes.add(items);
+  }
+
+  @override
+  Future<void> removeItem(int productId) async {
+    _items.remove(productId);
+    _changes.add(items);
+  }
+
+  @override
+  Future<void> clear() async {
+    _items.clear();
+    _changes.add(items);
+  }
+}
+
 class FakeNetworkInfo implements NetworkInfo {
   FakeNetworkInfo({this.connected = true});
 
@@ -60,6 +106,7 @@ class FakeNetworkInfo implements NetworkInfo {
 Future<void> setUpTestDependencies({
   CatalogRepository? catalog,
   ProductDetailRepository? productDetail,
+  CartRepository? cart,
   NetworkInfo? network,
 }) async {
   await getIt.reset();
@@ -70,5 +117,26 @@ Future<void> setUpTestDependencies({
     ..registerSingleton<ProductDetailRepository>(
       productDetail ?? FakeProductDetailRepository(),
     )
+    ..registerSingleton<CartRepository>(cart ?? FakeCartRepository())
     ..registerSingleton<NetworkInfo>(network ?? FakeNetworkInfo());
+}
+
+/// Monta una pantalla con los providers globales de la app.
+Future<void> pumpScreen(WidgetTester tester, Widget screen) async {
+  await tester.pumpWidget(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) {
+            final cubit = getIt<ConnectivityCubit>();
+            unawaited(cubit.start());
+            return cubit;
+          },
+        ),
+        BlocProvider(create: (_) => getIt<CartCubit>()..start()),
+      ],
+      child: MaterialApp(home: screen),
+    ),
+  );
+  await tester.pumpAndSettle();
 }

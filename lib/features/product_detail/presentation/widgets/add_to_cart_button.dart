@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 class AddToCartButton extends StatefulWidget {
   const AddToCartButton({required this.onPressed, super.key});
 
-  final VoidCallback? onPressed;
+  /// Devuelve `true` si el producto se agregó.
+  final Future<bool> Function()? onPressed;
 
   @override
   State<AddToCartButton> createState() => _AddToCartButtonState();
@@ -21,7 +22,8 @@ class _AddToCartButtonState extends State<AddToCartButton> {
   Future<void> _handlePress() async {
     // Vibración táctil nativa + cambio visual para confirmar la acción.
     await HapticFeedback.mediumImpact();
-    widget.onPressed?.call();
+    final added = await widget.onPressed?.call() ?? false;
+    if (!added || !mounted) return;
     setState(() => _added = true);
     _timer?.cancel();
     _timer = Timer(_feedbackDuration, () {

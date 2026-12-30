@@ -45,3 +45,7 @@ final class CacheFailure extends Failure {
 final class UnknownFailure extends Failure {
   const UnknownFailure() : super('Ocurrió un error inesperado');
 }
+
+final class StockLimitFailure extends Failure {
+  const StockLimitFailure() : super('Alcanzaste el stock disponible');
+}

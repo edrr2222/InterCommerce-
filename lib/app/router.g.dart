@@ -17,6 +17,7 @@ RouteBase get $catalogRoute => GoRouteData.$route(
       path: 'product/:id',
       factory: $ProductDetailRoute._fromState,
     ),
+    GoRouteData.$route(path: 'cart', factory: $CartRoute._fromState),
   ],
 );
 
@@ -70,6 +71,26 @@ mixin $ProductDetailRoute on GoRouteData {
   String get location => GoRouteData.$location(
     '/product/${Uri.encodeComponent(_self.id.toString())}',
   );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $CartRoute on GoRouteData {
+  static CartRoute _fromState(GoRouterState state) => const CartRoute();
+
+  @override
+  String get location => GoRouteData.$location('/cart');
 
   @override
   void go(BuildContext context) => context.go(location);
