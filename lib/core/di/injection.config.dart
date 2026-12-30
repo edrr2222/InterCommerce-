@@ -16,6 +16,14 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:intercommerce/core/database/app_database.dart' as _i558;
 import 'package:intercommerce/core/di/core_module.dart' as _i425;
 import 'package:intercommerce/core/network/network_info.dart' as _i620;
+import 'package:intercommerce/features/catalog/domain/repositories/catalog_repository.dart'
+    as _i465;
+import 'package:intercommerce/features/catalog/domain/usecases/fetch_catalog_page.dart'
+    as _i729;
+import 'package:intercommerce/features/catalog/domain/usecases/search_products.dart'
+    as _i278;
+import 'package:intercommerce/features/catalog/domain/usecases/watch_catalog.dart'
+    as _i190;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -33,6 +41,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i895.Connectivity>(() => coreModule.connectivity);
     gh.lazySingleton<_i620.NetworkInfo>(
       () => coreModule.networkInfo(gh<_i895.Connectivity>()),
+    );
+    gh.factory<_i729.FetchCatalogPage>(
+      () => _i729.FetchCatalogPage(gh<_i465.CatalogRepository>()),
+    );
+    gh.factory<_i278.SearchProducts>(
+      () => _i278.SearchProducts(gh<_i465.CatalogRepository>()),
+    );
+    gh.factory<_i190.WatchCatalog>(
+      () => _i190.WatchCatalog(gh<_i465.CatalogRepository>()),
     );
     return this;
   }
