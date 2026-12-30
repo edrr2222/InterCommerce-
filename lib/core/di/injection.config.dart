@@ -15,6 +15,7 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:intercommerce/core/database/app_database.dart' as _i558;
 import 'package:intercommerce/core/di/core_module.dart' as _i425;
+import 'package:intercommerce/core/network/connectivity_cubit.dart' as _i285;
 import 'package:intercommerce/core/network/network_info.dart' as _i620;
 import 'package:intercommerce/features/catalog/data/datasources/catalog_local_data_source.dart'
     as _i257;
@@ -55,6 +56,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i257.CatalogLocalDataSource>(
       () => _i257.CatalogLocalDataSourceImpl(gh<_i558.AppDatabase>()),
+    );
+    gh.factory<_i285.ConnectivityCubit>(
+      () => _i285.ConnectivityCubit(gh<_i620.NetworkInfo>()),
     );
     gh.lazySingleton<_i465.CatalogRepository>(
       () => _i435.CatalogRepositoryImpl(
