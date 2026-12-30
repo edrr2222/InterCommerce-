@@ -16,6 +16,12 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:intercommerce/core/database/app_database.dart' as _i558;
 import 'package:intercommerce/core/di/core_module.dart' as _i425;
 import 'package:intercommerce/core/network/network_info.dart' as _i620;
+import 'package:intercommerce/features/catalog/data/datasources/catalog_local_data_source.dart'
+    as _i257;
+import 'package:intercommerce/features/catalog/data/datasources/catalog_remote_data_source.dart'
+    as _i1065;
+import 'package:intercommerce/features/catalog/data/repositories/catalog_repository_impl.dart'
+    as _i435;
 import 'package:intercommerce/features/catalog/domain/repositories/catalog_repository.dart'
     as _i465;
 import 'package:intercommerce/features/catalog/domain/usecases/fetch_catalog_page.dart'
@@ -41,6 +47,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i895.Connectivity>(() => coreModule.connectivity);
     gh.lazySingleton<_i620.NetworkInfo>(
       () => coreModule.networkInfo(gh<_i895.Connectivity>()),
+    );
+    gh.lazySingleton<_i1065.CatalogRemoteDataSource>(
+      () => _i1065.CatalogRemoteDataSourceImpl(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i257.CatalogLocalDataSource>(
+      () => _i257.CatalogLocalDataSourceImpl(gh<_i558.AppDatabase>()),
+    );
+    gh.lazySingleton<_i465.CatalogRepository>(
+      () => _i435.CatalogRepositoryImpl(
+        gh<_i1065.CatalogRemoteDataSource>(),
+        gh<_i257.CatalogLocalDataSource>(),
+      ),
     );
     gh.factory<_i729.FetchCatalogPage>(
       () => _i729.FetchCatalogPage(gh<_i465.CatalogRepository>()),
