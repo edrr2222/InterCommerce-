@@ -47,6 +47,8 @@ import 'package:intercommerce/features/product_detail/domain/usecases/refresh_pr
     as _i110;
 import 'package:intercommerce/features/product_detail/domain/usecases/watch_product.dart'
     as _i69;
+import 'package:intercommerce/features/product_detail/presentation/cubit/product_detail_cubit.dart'
+    as _i120;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -115,6 +117,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i69.WatchProduct>(
       () => _i69.WatchProduct(gh<_i697.ProductDetailRepository>()),
+    );
+    gh.factory<_i120.ProductDetailCubit>(
+      () => _i120.ProductDetailCubit(
+        gh<_i69.WatchProduct>(),
+        gh<_i110.RefreshProduct>(),
+      ),
     );
     return this;
   }
