@@ -17,6 +17,8 @@ import 'package:intercommerce/core/database/app_database.dart' as _i558;
 import 'package:intercommerce/core/di/core_module.dart' as _i425;
 import 'package:intercommerce/core/network/connectivity_cubit.dart' as _i285;
 import 'package:intercommerce/core/network/network_info.dart' as _i620;
+import 'package:intercommerce/features/cart/data/repositories/cart_repository_impl.dart'
+    as _i325;
 import 'package:intercommerce/features/cart/domain/cart_pricing_calculator.dart'
     as _i196;
 import 'package:intercommerce/features/cart/domain/repositories/cart_repository.dart'
@@ -81,6 +83,9 @@ extension GetItInjectableX on _i174.GetIt {
       dispose: _i425.closeDatabase,
     );
     gh.lazySingleton<_i895.Connectivity>(() => coreModule.connectivity);
+    gh.lazySingleton<_i196.CartRepository>(
+      () => _i325.CartRepositoryImpl(gh<_i558.AppDatabase>()),
+    );
     gh.lazySingleton<_i620.NetworkInfo>(
       () => coreModule.networkInfo(gh<_i895.Connectivity>()),
     );
