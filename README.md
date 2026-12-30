@@ -78,21 +78,6 @@ lib/
     └── cart/       # cada uno con data/ domain/ presentation/
 ```
 
-### Equivalencias con el stack Android pedido
-
-El documento original describe la prueba para Kotlin. Esta es la correspondencia que se usó:
-
-| Kotlin / Android | Flutter (este proyecto) |
-|---|---|
-| ViewModel + StateFlow | Cubit (`flutter_bloc`) |
-| Hilt | `get_it` + `injectable` |
-| Retrofit + OkHttp interceptors | Dio + interceptores |
-| Room | Drift (SQLite) |
-| Navigation Type-Safe | `go_router` + `go_router_builder` |
-| Coil | `cached_network_image` |
-| `data class` + kotlinx.serialization | `freezed` + `json_serializable` |
-| Shimmer | `skeletonizer` |
-| `Dispatchers.IO` | Isolate de fondo de `drift_flutter` |
 
 ### Manejo de errores
 
@@ -147,51 +132,3 @@ Tablas:
 - **Ramas:** `main` (versiones publicadas), `release` (preparación de versión), `develop` (integración) y una rama por módulo unida con `--no-ff`.
 - **Commits:** Conventional Commits (`feat`, `fix`, `test`, `build`, `ci`, `docs`, `chore`) con descripción en español.
 
-## Supuestos y decisiones
-
-- **Dinero en centavos (`int`)** para evitar errores de redondeo de `double`. El descuento se redondea por unidad para que el precio mostrado y el total siempre cuadren.
-- **IVA del 16 %** sobre el subtotal ya descontado. DummyJSON no define impuestos; la tasa es un parámetro de `CartPricingCalculator`.
-- **El precio se congela al agregar al carrito.** Así el total no cambia de forma inesperada si la API actualiza el precio.
-- **La cantidad máxima por producto es el stock** que reporta la API.
-- **No hay usuario ni checkout:** el carrito es local y el MVP termina en el resumen de totales.
-- **Solo Android**, como pide el documento.
-- El APK de release se firma con la clave de depuración. Es suficiente para instalarlo y evaluarlo; publicar en Play Store requiere una clave propia.
-
-## Preguntas técnicas
-
-### 1. ¿Cómo cambiar Drift por ObjectBox sin tocar la UI ni los casos de uso?
-
-Gracias a la **inversión de dependencias**. La UI y los casos de uso dependen solo de contratos del dominio como `CatalogRepository` y `CartRepository`, nunca de Drift. Para cambiar de motor:
-
-1. Crear nuevas implementaciones de las fuentes locales (`CatalogLocalDataSource`, `CartRepository`) usando ObjectBox.
-2. Registrarlas en la inyección de dependencias en lugar de las de Drift, con la misma anotación `@LazySingleton(as: ...)`.
-3. Escribir una migración de datos única que copie lo que hay en SQLite a ObjectBox en el primer arranque.
-
-Las pantallas, los Cubits, los casos de uso y sus pruebas no cambian. Las pruebas con repositorios falsos lo demuestran: la UI funciona con cualquier implementación del contrato.
-
-### 2. ¿Cómo sincronizar cambios offline y resolver conflictos?
-
-Si el carrito tuviera que sincronizarse con un servidor:
-
-- **Cola de operaciones pendientes (outbox).** Cada cambio offline se guarda en una tabla `pending_operations` con tipo, datos, marca de tiempo y un id único (clave de idempotencia).
-- **Sincronización al volver la red.** Con el monitor de conectividad o con WorkManager, para que también corra en segundo plano. Se envían las operaciones en orden, con reintentos y backoff exponencial, y se borran solo cuando el servidor confirma.
-- **Resolución de conflictos** según el dato:
-  - Carrito: *last-write-wins* por producto con marca de tiempo del servidor, o fusión sumando cantidades si el usuario usó dos dispositivos.
-  - Stock y precio: siempre gana el servidor. Si el precio cambió, se avisa al usuario antes de pagar.
-- La idempotencia evita duplicados si una petición se envió pero se perdió la respuesta.
-
-### 3. ¿Cómo proteger los datos locales y medir el rendimiento?
-
-**Cifrado:**
-
-- La base SQLite completa se puede cifrar con **SQLCipher** (`sqlcipher_flutter_libs`), que Drift soporta.
-- La clave se genera aleatoriamente en el primer arranque y se guarda en **Android Keystore** mediante `flutter_secure_storage`. Nunca va en el código.
-- Tokens o datos sensibles sueltos van en `flutter_secure_storage`, no en SharedPreferences.
-- Además: HTTPS siempre, *certificate pinning* para la API propia y ofuscación del código con `flutter build apk --obfuscate --split-debug-info`.
-
-**Profiling:**
-
-- **Flutter DevTools** en modo profile (`flutter run --profile`): Performance para detectar frames que pasan de 16 ms, CPU Profiler para encontrar funciones costosas y Memory para buscar fugas y medir el peso de la caché de imágenes.
-- **Android Studio Profiler** para CPU, memoria nativa, red y consumo de batería del proceso.
-- En producción, **Firebase Performance Monitoring** para tiempos de arranque y de red reales, y **Crashlytics** para errores.
-- Pruebas de rendimiento automatizadas con `integration_test` y `traceAction` para detectar regresiones en CI.
