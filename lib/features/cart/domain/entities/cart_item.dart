@@ -13,4 +13,11 @@ abstract class CartItem with _$CartItem {
     required int quantity,
     required int stock,
   }) = _CartItem;
+
+  const CartItem._();
+
+  int get unitDiscountCents =>
+      (unitPriceCents * discountPercentage / 100).round();
+
+  int get finalUnitPriceCents => unitPriceCents - unitDiscountCents;
 }

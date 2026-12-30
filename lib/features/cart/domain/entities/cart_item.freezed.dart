@@ -211,8 +211,8 @@ return $default(_that.productId,_that.title,_that.thumbnail,_that.unitPriceCents
 /// @nodoc
 
 
-class _CartItem implements CartItem {
-  const _CartItem({required this.productId, required this.title, required this.thumbnail, required this.unitPriceCents, required this.discountPercentage, required this.quantity, required this.stock});
+class _CartItem extends CartItem {
+  const _CartItem({required this.productId, required this.title, required this.thumbnail, required this.unitPriceCents, required this.discountPercentage, required this.quantity, required this.stock}): super._();
   
 
 @override final  int productId;

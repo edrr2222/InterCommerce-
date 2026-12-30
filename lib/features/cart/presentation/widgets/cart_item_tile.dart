@@ -17,8 +17,6 @@ class CartItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<CartCubit>();
     final theme = Theme.of(context);
-    final unitPrice =
-        (item.unitPriceCents * (1 - item.discountPercentage / 100)).round();
 
     return Dismissible(
       key: ValueKey(item.productId),
@@ -61,7 +59,7 @@ class CartItemTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    formatCents(unitPrice),
+                    formatCents(item.finalUnitPriceCents),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.primary,
                     ),

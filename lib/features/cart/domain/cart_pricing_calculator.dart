@@ -3,8 +3,8 @@ import 'package:intercommerce/features/cart/domain/entities/cart_item.dart';
 import 'package:intercommerce/features/cart/domain/entities/cart_summary.dart';
 
 /// Lógica de negocio pura: sin Flutter, sin base de datos y en centavos.
-/// El descuento se redondea por línea y el impuesto se aplica sobre el
-/// subtotal ya descontado.
+/// El descuento se redondea por unidad (igual que el precio que ve el
+/// usuario) y el impuesto se aplica sobre el subtotal ya descontado.
 @injectable
 class CartPricingCalculator {
   const CartPricingCalculator({@ignoreParam this.taxRate = defaultTaxRate});
@@ -22,7 +22,7 @@ class CartPricingCalculator {
       final lineTotal = item.unitPriceCents * item.quantity;
       itemCount += item.quantity;
       subtotal += lineTotal;
-      discount += (lineTotal * item.discountPercentage / 100).round();
+      discount += item.unitDiscountCents * item.quantity;
     }
 
     final taxable = subtotal - discount;

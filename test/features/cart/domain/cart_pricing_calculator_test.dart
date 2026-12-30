@@ -35,13 +35,17 @@ void main() {
     expect(summary.totalCents, 2088);
   });
 
-  test('redondea el descuento por línea sin perder centavos', () {
+  test('el total coincide con el precio unitario que ve el usuario', () {
     final summary = calculator.calculate([
       buildCartItem(price: 999, discount: 10.48),
       buildCartItem(productId: 2, price: 1999, discount: 5.5, quantity: 3),
     ]);
 
-    expect(summary.discountCents, 105 + 330);
+    expect(summary.discountCents, 105 + 110 * 3);
+    expect(
+      summary.subtotalCents - summary.discountCents,
+      894 + 1889 * 3,
+    );
     expect(
       summary.totalCents,
       summary.subtotalCents - summary.discountCents + summary.taxCents,
